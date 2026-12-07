@@ -1,6 +1,6 @@
 # Skema data
 
-Berkas di bawah ini adalah rekam medis elektronik. Isi barisnya tidak dibagikan di repositori publik. Salinan diminta lewat email ke syauqillahhadieahsana@mail.ugm.ac.id.
+Berkas di bawah ini adalah rekam medis elektronik. Isi barisnya tidak dibagikan di repositori publik. Pemakaiannya terbatas pada tugas Project Pasca UTS mata kuliah Data Science, kelas MMI, oleh Kelompok 1: Novita Kumishaela Wulandari, Wenang Herdama Sugiyanto, Syaujiliah Hadie Ahsana, dan Dony Rahmad Agung Saputro. Salinan diminta lewat email ke syauqillahhadieahsana@mail.ugm.ac.id.
 
 Letak lokal berkas mentah: `data/medis_jalan.csv`. Git mengabaikan seluruh isi `data/` kecuali penanda folder. Hasil pra-proses ditulis ke `hasil/` di dalam masing-masing pipeline dan juga diabaikan Git.
 

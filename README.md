@@ -1,5 +1,16 @@
 # Data science project team 1
 
+Tugas Project Pasca UTS mata kuliah Data Science, kelas MMI. Kelompok 1.
+
+Anggota kelompok:
+
+- Novita Kumishaela Wulandari
+- Wenang Herdama Sugiyanto
+- Syaujiliah Hadie Ahsana
+- Dony Rahmad Agung Saputro
+
+Disclaimer: repositori ini dipakai hanya untuk tugas tersebut. Rekam medis tidak dibagikan di sini. Keluaran ketiga pipeline bukan keputusan klinis dan tidak dipakai untuk mengatur pasien, mengarahkan pasien ke klinik, atau menolak pasien.
+
 Tiga pipeline mandiri untuk rekam medis rawat jalan RS ABC, 5 Juli 2018 sampai 5 Desember 2019.
 
 1. `01_patient_volume_forecasting` memperkirakan jumlah kunjungan hari berikutnya untuk jadwal jaga.
