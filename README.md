@@ -1,0 +1,26 @@
+# Data science project team 1
+
+Tiga pipeline mandiri untuk rekam medis rawat jalan RS ABC, 5 Juli 2018 sampai 5 Desember 2019.
+
+1. `01_patient_volume_forecasting` memperkirakan jumlah kunjungan hari berikutnya untuk jadwal jaga.
+2. `02_disease_comorbidity_profiling` membaca diagnosis yang sering muncul bersama. Ini bukan alat untuk mengarahkan pasien ke klinik.
+3. `03_patient_segmentation` membedakan pola pemakaian layanan. Ini bukan alat untuk menolak pasien.
+
+Setiap pipeline punya enam notebook, dijalankan dari atas ke bawah pada kernel yang memuat `pandas`, `scikit-learn`, dan `xgboost`. Folder kerja adalah akar repositori ini.
+
+```text
+01_data_cleaning.ipynb
+02_eda.ipynb
+03_feature_engineering.ipynb
+04_modeling.ipynb
+05_model_lock.ipynb
+06_external_evaluation.ipynb
+```
+
+Urutan di dalam notebook: cek, ringkasan tindakan, baru tindakan. Model dipilih di masa validasi (1 Mei–31 Agustus 2019) dan dinilai sekali di masa uji (1 September–5 Desember 2019).
+
+## Data
+
+Berkas kunjungan adalah rekam medis. Berkas itu ada di mesin lokal pada `data/medis_jalan.csv` dan tidak masuk Git. Skema kolom mentah dan hasil pra-proses ada di [DATA.md](DATA.md).
+
+Permintaan data dikirim ke syauqillahhadieahsana@mail.ugm.ac.id.
