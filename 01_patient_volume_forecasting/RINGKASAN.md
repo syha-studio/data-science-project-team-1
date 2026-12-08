@@ -14,7 +14,7 @@
 
 ## Performa Model Terkunci (*Hold-out Test Set*)
 
-Evaluasi tunggal pada periode uji **1 September – 5 Desember 2019** (satuan MAE dalam jumlah kunjungan per hari):
+Evaluasi tunggal pada periode uji **1 September – 4 Desember 2019** (satuan MAE dalam jumlah kunjungan per hari):
 
 | Entitas (`SERI`) | Model Terkunci (*Locked Model*) | Test MAE (kunjungan/hari) |
 | :--- | :--- | ---: |
