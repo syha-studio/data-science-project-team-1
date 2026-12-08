@@ -9,15 +9,13 @@ Anggota kelompok:
 - Syaujiliah Hadie Ahsana
 - Dony Rahmad Agung Saputro
 
-Disclaimer: repositori ini dipakai hanya untuk tugas tersebut. Rekam medis tidak dibagikan di sini. Keluaran kelima pipeline bukan keputusan klinis dan tidak dipakai untuk mengatur pasien, mengarahkan pasien ke klinik, atau menolak pasien.
+Disclaimer: repositori ini dipakai hanya untuk tugas tersebut. Rekam medis tidak dibagikan di sini. Keluaran ketiga pipeline bukan keputusan klinis dan tidak dipakai untuk mengatur pasien, mengarahkan pasien ke klinik, atau menolak pasien.
 
-Lima pipeline mandiri untuk rekam medis rawat jalan RS ABC, 5 Juli 2018 sampai 5 Desember 2019. Metode yang mengunci pemenang mengikuti pipeline matang proyek sebelumnya. Lapisan tambahan (rata-rata latih, regresi linear, dan pasangan diagnosis) tidak mengganti kunci.
+Tiga pipeline mandiri untuk rekam medis rawat jalan RS ABC, 5 Juli 2018 sampai 5 Desember 2019. Metode yang mengunci pemenang mengikuti pipeline matang proyek sebelumnya. Lapisan tambahan (rata-rata latih, regresi linear, dan pasangan diagnosis) tidak mengganti kunci.
 
 1. `01_patient_volume_forecasting` memperkirakan jumlah kunjungan hari berikutnya untuk jadwal jaga.
 2. `02_disease_comorbidity_profiling` mengelompokkan pasien dengan lebih dari satu penyakit. Pasangan diagnosis pada satu kunjungan adalah lapisan terpisah, bukan pengganti klaster.
 3. `03_patient_segmentation` membedakan pola pemakaian layanan pada 90 hari pertama. Ini bukan alat untuk menolak pasien.
-4. `04_peak_hour_analysis` memperkirakan kedatangan per jam untuk jaga loket dan ruang.
-5. `05_doctor_workload` memperkirakan pasien pada hari praktik dokter yang dikunci, dan mencatat poli yang bertumpu pada satu dokter.
 
 Setiap pipeline punya enam notebook, dijalankan dari atas ke bawah pada kernel yang memuat `pandas`, `scikit-learn`, dan `xgboost`. Folder kerja adalah akar repositori ini.
 

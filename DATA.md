@@ -4,7 +4,7 @@ Berkas di bawah ini adalah rekam medis elektronik. Isi barisnya tidak dibagikan 
 
 Letak lokal berkas mentah: `data/medis_jalan.csv`. Git mengabaikan seluruh isi `data/` kecuali penanda folder. Hasil pra-proses ditulis ke `hasil/` di dalam masing-masing pipeline dan juga diabaikan Git. Angka yang sudah dikunci dibaca dari `RINGKASAN.md` di tiap pipeline.
 
-Potongan waktu yang dipakai kelima pipeline:
+Potongan waktu yang dipakai ketiga pipeline:
 
 - Latih: 5 Juli 2018 sampai 30 April 2019
 - Validasi: 1 Mei 2019 sampai 31 Agustus 2019
@@ -81,17 +81,3 @@ Kamus ada di `src/kamus_diagnosa.csv`: 277 alias, 56 kelompok. Pencocokan alias 
 `03_fitur_pasien.csv` satu baris satu `FS_MR` yang jendela 90 harinya utuh di dalam satu partisi. Fitur hanya dari `[kunjungan pertama, kunjungan pertama + 90 hari)`: `JUMLAH_KUNJUNGAN`, `JUMLAH_POLI`, `JUMLAH_DOKTER`, `RASIO_UGD`, `RENTANG_HARI`. Kolom `POTONGAN` berisi `latih`, `validasi`, atau `uji`. Pasien uji adalah pasien baru, bukan pasien lama yang fiturnya dihitung ulang dari masa latih.
 
 `log1p` dipakai pada empat hitungan, tidak pada `RASIO_UGD`. `StandardScaler` di-fit hanya pada latih dan disimpan di `03_scaler.csv`. `k` dipilih dari silhouette validasi. `03_kunci.csv` menyimpan `k` dan persona. `03_skor_uji.csv` menyimpan silhouette uji dan cek jarak terhadap satu kelompok. Cek jarak tidak memilih `k`.
-
-### Jam sibuk
-
-`04_peak_hour_analysis/hasil/04_kunjungan_bersih.csv` sama bentuknya dengan kunjungan bersih volume.
-
-`04_klinik_terkunci.csv` memuat rumah sakit, enam klinik terbesar masa latih di luar unit gawat darurat, dan unit gawat darurat. Rumah sakit dan klinik dinilai pada jam 06–16. Unit gawat darurat dinilai 24 jam.
-
-`04_fitur_jam.csv` satu baris satu jam pada satu seri. Fitur: `lag_24`, `lag_168`, `rata_24`, sinus dan kosinus jam, sinus dan kosinus hari. Jam kosong diisi 0. `04_kunci.csv` menyimpan pemenang MAE validasi di antara XGBoost, naive lag 168, dan naive lag 24. `04_skor_uji.csv` menilai kunci itu sekali. `04_prakiraan_7_hari.csv` adalah prakiraan tujuh hari dan tidak mengubah kunci.
-
-### Beban dokter
-
-`05_doctor_workload/hasil/05_kunjungan_bersih.csv` sama bentuknya dengan kunjungan bersih volume.
-
-Enam poli ditetapkan sebelum uji: Syaraf, Anak, Gigi dan Mulut, Dalam, Paru, dan Jantung. `05_dokter_terkunci.csv` adalah dokter dengan minimal 30 hari praktik pada masa latih, plus pangsa dan persentil 90 latih. `05_fitur_praktik.csv` satu baris satu hari praktik. Fitur: jumlah hari praktik sebelumnya, jumlah hari yang sama minggu lalu, sinus dan kosinus hari. `05_kunci.csv` menyimpan satu metode untuk seluruh panel. `05_skor_uji.csv` menilai kunci itu sekali. `05_konsentrasi_uji.csv` mengecek apakah dokter tersibuk masa latih masih memegang lebih dari 60% kunjungan polinya. Peringkat dokter tidak dihitung ulang dari uji.
