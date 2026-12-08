@@ -1,83 +1,121 @@
-# Skema data
+# Data Dictionary & Schema (`DATA.md`)
 
-Berkas di bawah ini adalah rekam medis elektronik. Isi barisnya tidak dibagikan di repositori publik. Pemakaiannya terbatas pada tugas Project Pasca UTS mata kuliah Data Science, kelas MMI, oleh Kelompok 1: Novita Kumishaela Wulandari, Wenang Herdama Sugiyanto, Syaujiliah Hadie Ahsana, dan Dony Rahmad Agung Saputro. Salinan diminta lewat email ke syauqillahhadieahsana@mail.ugm.ac.id.
+Dokumentasi ini menjelaskan skema dataset mentah (*raw schema*), aturan pembersihan (*data cleaning*), serta struktur *feature matrix* dan artefak evaluasi di ketiga *pipeline*.
 
-Letak lokal berkas mentah: `data/medis_jalan.csv`. Git mengabaikan seluruh isi `data/` kecuali penanda folder. Hasil pra-proses ditulis ke `hasil/` di dalam masing-masing pipeline dan juga diabaikan Git. Angka yang sudah dikunci dibaca dari `RINGKASAN.md` di tiap pipeline.
+> **Privasi & Ketentuan Penggunaan:** Dataset ini berasal dari rekam medis elektronik (*Electronic Medical Records / EMR*). Data aktual tidak dipublikasikan di repositori publik. Penggunaan dataset terbatas untuk tugas Project Pasca-UTS mata kuliah **Data Science** (Kelas MMI — Kelompok 1: Novita Kumishaela Wulandari, Wenang Herdama Sugiyanto, Syaujiliah Hadie Ahsana, dan Dony Rahmad Agung Saputro). Permintaan akses salinan data dapat dikirimkan ke `syauqillahhadieahsana@mail.ugm.ac.id`.
 
-Potongan waktu yang dipakai ketiga pipeline:
+---
 
-- Latih: 5 Juli 2018 sampai 30 April 2019
-- Validasi: 1 Mei 2019 sampai 31 Agustus 2019
-- Uji: 1 September 2019 sampai 5 Desember 2019
+## 1. Manajemen Penyimpanan & Temporal Split
 
-Kunjungan batal adalah baris dengan `FD_TGL_VOID` selain `3000-01-01`. Hanya kunjungan tidak batal yang dilanjutkan.
+### Struktur Direktori & Version Control
+* **Raw Dataset:** Tersimpan secara lokal di `data/medis_jalan.csv` (dikecualikan oleh `.gitignore`).
+* **Output & Artefak:** Seluruh hasil *preprocessing*, *feature matrix*, dan *scoring* disimpan ke direktori `hasil/` di masing-masing folder *pipeline* (dikecualikan oleh `.gitignore`).
+* **Locked Metrics:** Nilai metrik evaluasi final yang telah dikunci terdokumentasi di `RINGKASAN.md` pada tiap *pipeline*.
 
-## Data mentah
+### Pembagian Dataset (*Temporal Split*)
+Ketiga *pipeline* menggunakan batasan tanggal yang konsisten untuk mencegah *data leakage*:
+* **Training Set:** 5 Juli 2018 – 30 April 2019
+* **Validation Set:** 1 Mei 2019 – 31 Agustus 2019
+* **Hold-out Test Set:** 1 September 2019 – 5 Desember 2019
 
-Satu baris adalah satu registrasi rawat jalan. Kode identitas dibaca sebagai teks agar nol di depan tidak hilang. Tidak ada nilai pasien di dokumen ini.
+### Aturan Filter Dasar
+* **Valid Visits Only:** Kunjungan yang dibatalkan (*void*) ditandai oleh nilai `FD_TGL_VOID` selain `3000-01-01`. Seluruh baris *void* dieliminasi sebelum tahap *preprocessing* lanjutan.
 
-| Kolom | Tipe | Arti | Contoh format |
-|---|---|---|---|
-| `FS_KD_REG` | teks | Kunci kunjungan | kode registrasi |
-| `FD_TGL_MASUK` | tanggal | Tanggal masuk tercatat | `YYYY-MM-DD` |
-| `FS_JAM_MASUK` | waktu | Jam masuk pada zona UTC | `HH:MM:SS` |
-| `FS_KD_LAYANAN` | teks | Kode klinik | kode layanan |
-| `FS_NM_LAYANAN` | teks | Nama klinik | nama layanan |
-| `FS_KD_KELAS` | bilangan | Kelas perawatan | kode kelas |
-| `FS_KD_TIPE_JAMINAN` | teks | Jenis jaminan | kode jaminan |
-| `FS_KD_STATUS_PESERTA` | teks | Status peserta jaminan | kode status |
-| `FS_KD_CARA_MASUK_DK` | teks | Cara masuk | kode cara masuk |
-| `FS_KD_RUJUKAN` | teks | Kode rujukan | kode rujukan |
-| `FS_KD_JENIS_INAP` | teks | Penanda jenis inap pada registrasi jalan | kode |
-| `FS_REG_IBU` | teks | Registrasi terkait | kode |
-| `FS_KD_SMF` | teks | Kode SMF | kode |
-| `FS_KD_MEDIS` | teks | Kode dokter, audit, tidak masuk model | kode dokter |
-| `FS_NOMOR_RUJUKAN` | teks | Nomor rujukan | nomor |
-| `FD_TGL_RUJUKAN` | tanggal | Tanggal rujukan | `YYYY-MM-DD` |
-| `FS_KD_ICD` | teks | Kode ICD bila terisi | kode |
-| `FD_TGL_VOID` | tanggal | `3000-01-01` berarti tidak batal | `YYYY-MM-DD` |
-| `FS_KD_PETUGAS_KELUAR_FIRST` | teks | Petugas keluar pertama | kode |
-| `FS_MR` | teks | Nomor rekam medis, audit, tidak masuk model | nomor rekam medis |
-| `FS_NM_PEG` | teks | Nama dokter. Tidak diekspor. Diganti inisial | nama |
-| `FS_NM_PASIEN` | teks | Nama pasien. Tidak diekspor dan tidak masuk model | nama |
-| `FS_DIAGNOSA` | teks | Diagnosis bebas, sering berisi HTML SIMRS | teks |
-| `FS_ANAMNESA` | teks | Anamnesis | teks |
-| `FS_TINDAKAN` | teks | Tindakan | teks |
-| `FS_TERAPI` | teks | Terapi | teks |
-| `FS_CATATAN_FISIK` | teks | Catatan fisik | teks |
-| `FS_CARA_PULANG` | teks | Cara pulang | kode |
-| `FS_DAFTAR_MASALAH` | teks | Daftar masalah | teks |
-| `FS_PLANNING` | teks | Planning | teks |
-| `FS_OBAT_PROLANIS` | teks | Penanda obat Prolanis | kode |
+---
 
-## Data pra-proses
+## 2. Raw Schema (`data/medis_jalan.csv`)
 
-Nama pasien dan nama lengkap dokter tidak ada di berkas hasil. `FS_MR` dan `FS_KD_MEDIS` disimpan untuk audit, tidak masuk matriks model.
+Setiap baris merepresentasikan **satu registrasi kunjungan rawat jalan**. Seluruh kolom kode identitas wajib dibaca sebagai `string` (*text*) saat proses *ingestion* untuk mempertahankan *leading zeros*. Dokumen ini tidak memuat nilai data pasien aktual.
 
-### Volume kunjungan
+| Nama Kolom | Tipe Data | Deskripsi | Format / Catatan |
+| :--- | :--- | :--- | :--- |
+| `FS_KD_REG` | `string` | Primary key registrasi kunjungan | Kode registrasi |
+| `FD_TGL_MASUK` | `date` | Tanggal registrasi masuk | `YYYY-MM-DD` |
+| `FS_JAM_MASUK` | `time` | Waktu registrasi masuk (zona UTC) | `HH:MM:SS` |
+| `FS_KD_LAYANAN` | `string` | Kode unit/poliklinik | Kode layanan |
+| `FS_NM_LAYANAN` | `string` | Nama unit/poliklinik | Nama layanan |
+| `FS_KD_KELAS` | `integer` | Kelas perawatan | Kode kelas |
+| `FS_KD_TIPE_JAMINAN` | `string` | Jenis penjamin / metode pembayaran | Kode jaminan |
+| `FS_KD_STATUS_PESERTA` | `string` | Status kepesertaan jaminan | Kode status |
+| `FS_KD_CARA_MASUK_DK` | `string` | Metode/jalur masuk pasien | Kode cara masuk |
+| `FS_KD_RUJUKAN` | `string` | Kode asal rujukan | Kode rujukan |
+| `FS_KD_JENIS_INAP` | `string` | Flag jenis rawat pada registrasi jalan | Kode |
+| `FS_REG_IBU` | `string` | Referensi nomor registrasi terkait | Kode |
+| `FS_KD_SMF` | `string` | Kode Staf Medis Fungsional (SMF) | Kode |
+| `FS_KD_MEDIS` | `string` | Kode dokter (*audit key*, dikecualikan dari fitur model) | Kode dokter |
+| `FS_NOMOR_RUJUKAN` | `string` | Nomor surat rujukan | Nomor |
+| `FD_TGL_RUJUKAN` | `date` | Tanggal surat rujukan | `YYYY-MM-DD` |
+| `FS_KD_ICD` | `string` | Kode diagnosis ICD (jika terisi) | Kode ICD |
+| `FD_TGL_VOID` | `date` | Status pembatalan (`3000-01-01` = valid / tidak batal) | `YYYY-MM-DD` |
+| `FS_KD_PETUGAS_KELUAR_FIRST` | `string` | Kode petugas administrasi keluar pertama | Kode |
+| `FS_MR` | `string` | Nomor Rekam Medis (*audit key*, dikecualikan dari fitur model) | Nomor RM |
+| `FS_NM_PEG` | `string` | Nama lengkap dokter (*di-anonymize* menjadi inisial saat ekspor) | Nama |
+| `FS_NM_PASIEN` | `string` | Nama pasien (*di-drop* dan tidak pernah diekspor) | Nama |
+| `FS_DIAGNOSA` | `string` | Teks diagnosis bebas (sering mengandung tag HTML bawaan SIMRS) | Free text |
+| `FS_ANAMNESA` | `string` | Catatan anamnesis | Free text |
+| `FS_TINDAKAN` | `string` | Catatan tindakan medis | Free text |
+| `FS_TERAPI` | `string` | Catatan terapi | Free text |
+| `FS_CATATAN_FISIK` | `string` | Catatan pemeriksaan fisik | Free text |
+| `FS_CARA_PULANG` | `string` | Status/kondisi keluar pasien | Kode |
+| `FS_DAFTAR_MASALAH` | `string` | Daftar masalah klinis | Free text |
+| `FS_PLANNING` | `string` | Rencana tindak lanjut klinis | Free text |
+| `FS_OBAT_PROLANIS` | `string` | Indikator peresepan obat Prolanis | Kode |
 
-`01_patient_volume_forecasting/hasil/01_kunjungan_bersih.csv`
+---
 
-Satu baris satu kunjungan tidak batal. Kolom: `FS_KD_REG`, `FS_MR`, `TANGGAL`, `JAM`, `JAM_HILANG`, `PINDAH_HARI`, `FS_KD_LAYANAN`, `FS_NM_LAYANAN`, `FS_KD_MEDIS`, `INISIAL_DOKTER`, `FS_KD_TIPE_JAMINAN`, `SPLIT`. `TANGGAL` dan `JAM` sudah digeser dari UTC ke GMT+7. `PINDAH_HARI` bernilai 1 bila pergeseran melewati tengah malam.
+## 3. Preprocessed Data & Feature Schema
 
-`01_fitur_harian.csv` satu baris satu hari pada satu seri (rumah sakit atau satu klinik). Kolom: `TANGGAL`, `SERI`, `y`, `lag_1`, `lag_7`, `lag_14`, `lag_28`, `rata_7`, `sin_hari`, `cos_hari`, `sin_bulan`, `cos_bulan`, `akhir_pekan`, `SPLIT`. Lag dan rata-rata 7 hari hanya memakai hari sebelum tanggal baris. Hari kosong diisi 0. Rumah sakit dan enam klinik tidak dijumlahkan bersama.
+Untuk menjaga anonimitas, nama pasien dan nama lengkap dokter dihapus sepenuhnya dari berkas hasil. Kolom `FS_MR` dan `FS_KD_MEDIS` hanya dipertahankan sebagai *audit keys* dan tidak dimasukkan ke dalam matriks pelatihan model.
 
-Kunci dipilih dari MAE validasi di antara XGBoost, naive lag 7, dan naive lag 1. XGBoost rumah sakit dan XGBoost enam klinik dilatih terpisah, hanya sampai 30 April 2019. Rata-rata latih dan regresi linear ada di `01_skor_validasi.csv` sebagai pembanding dan tidak mengunci pemenang. `01_kunci.csv` menyimpan alat terkunci. `01_skor_uji.csv` menyimpan MAE uji sekali, plus interval bootstrap, ukuran efek, MAPE hari buka, dan cakupan galat 20%. `01_prakiraan_28_hari.csv` adalah prakiraan 28 hari setelah hari lengkap terakhir dan tidak mengubah kunci.
+### A. Pipeline 1: Patient Volume Forecasting (`01_patient_volume_forecasting/hasil/`)
 
-### Komorbiditas
+* **`01_kunjungan_bersih.csv`**  
+  Data kunjungan valid (non-void) tingkat transaksional.
+  * **Kolom:** `FS_KD_REG`, `FS_MR`, `TANGGAL`, `JAM`, `JAM_HILANG`, `PINDAH_HARI`, `FS_KD_LAYANAN`, `FS_NM_LAYANAN`, `FS_KD_MEDIS`, `INISIAL_DOKTER`, `FS_KD_TIPE_JAMINAN`, `SPLIT`.
+  * **Transformasi Waktu:** `TANGGAL` dan `JAM` telah dikonversi dari UTC ke **GMT+7 (WIB)**. Flag `PINDAH_HARI` bernilai `1` jika konversi zona waktu melewati tengah malam.
 
-Ada dua pertanyaan.
+* **`01_fitur_harian.csv`**  
+  Agregasi *time-series* harian per entitas (`SERI`: agregat rumah sakit atau masing-masing dari 6 poliklinik, tanpa penjumlahan silang).
+  * **Kolom:** `TANGGAL`, `SERI`, `y`, `lag_1`, `lag_7`, `lag_14`, `lag_28`, `rata_7`, `sin_hari`, `cos_hari`, `sin_bulan`, `cos_bulan`, `akhir_pekan`, `SPLIT`.
+  * **Aturan Fitur:** Fitur *lag* dan *rolling mean* 7 hari (`rata_7`) dihitung secara ketat menggunakan observasi sebelum tanggal baris terkait (*strictly causal*). Tanggal tanpa kunjungan di-impute dengan nilai `0`.
 
-Klaster pasien menjawab pasien multimorbid yang mirip. Satu baris di `02_vektor_pasien.csv` adalah satu pasien. Kelompok pasien mengikuti tanggal kunjungan pertama. Vektor berhenti di ujung partisi pasien itu. Kelompok di bawah 1% pasien latih komorbid dibuang. Tidak ada scaler. `02_kunci.csv` menyimpan `k`, persona, interval Wilson prevalensi, interval Newcombe untuk lift beda prevalensi, dan Cohen's h. `02_skor_uji.csv` menilai persona itu sekali.
+* **Artefak Model & Evaluasi:**
+  * `01_skor_validasi.csv`: Hasil evaluasi validasi. Model pemenang dipilih berdasarkan **MAE validasi** terendah di antara *XGBoost* (dilatih terpisah untuk RS dan 6 poli hingga 30 April 2019), *Naive Lag-7*, dan *Naive Lag-1*. *Training mean* dan *Linear Regression* disertakan hanya sebagai *benchmark* tambahan.
+  * `01_kunci.csv`: Menyimpan spesifikasi model terpilih (*locked model*).
+  * `01_skor_uji.csv`: Evaluasi tunggal pada *test set* (MAE uji, *bootstrap confidence interval*, *effect size*, MAPE hari operasional, dan cakupan galat kurang dari 20%).
+  * `01_prakiraan_28_hari.csv`: Proyeksi *out-of-sample* 28 hari ke depan setelah hari lengkap terakhir (tidak memengaruhi penguncian model).
 
-Pasangan kunjungan menjawab diagnosis yang muncul bersama pada satu kunjungan. Persona bukan pasangan lift. `02_kunjungan_diagnosis.csv` memuat seluruh kunjungan tidak batal yang sudah dipetakan. `02_kunjungan_komorbid.csv` adalah kunjungan dengan minimal dua kelompok. `02_matriks_biner.csv` satu baris satu kunjungan komorbid; kolom diagnosis 0 atau 1; identitas pasien tidak ada. Kelompok dengan kurang dari 50 kunjungan latih dibuang hanya untuk lapisan ini. `02_pasangan_kunci.csv` adalah pasangan dengan lift validasi di atas 1 dan jumlah minimal 30, yang sudah terlihat di latih. `02_pasangan_uji.csv` menilai pasangan itu sekali.
+---
 
-Kamus ada di `src/kamus_diagnosa.csv`: 277 alias, 56 kelompok. Pencocokan alias terpanjang dulu, batas kata, alias pendek harus persis. Teks di luar kamus menjadi `TIDAK TERPETAKAN`.
+### B. Pipeline 2: Disease Comorbidity Profiling (`02_disease_comorbidity_profiling/hasil/`)
 
-### Segmentasi pasien
+Pipeline ini menjawab dua permasalahan analitis yang terpisah:
 
-`03_patient_segmentation/hasil/03_kunjungan_bersih.csv` sama bentuknya dengan kunjungan bersih volume.
+#### 1. Klasterisasi Profil Pasien (*Patient-Level Clustering*)
+* **Kamus Pemetaan (`src/kamus_diagnosa.csv`):** Berisi **277 alias** yang dipetakan ke **56 kelompok penyakit**. Pencocokan teks menggunakan aturan *longest-match first* dengan batas kata (*word boundaries*), sementara alias pendek wajib *exact match*. Teks di luar kamus dilabeli `TIDAK TERPETAKAN`.
+* **`02_vektor_pasien.csv`:** Representasi vektor per pasien multimorbid. Keanggotaan *split* pasien ditentukan berdasarkan tanggal kunjungan pertamanya, dan agregasi fitur berhenti pada batas akhir partisi pasien tersebut. Kelompok penyakit dengan prevalensi di bawah 1% pada pasien *training* komorbid dieliminasi. Tidak menggunakan *feature scaling*.
+* **`02_kunci.csv` & `02_skor_uji.csv`:** Menyimpan jumlah klaster (`k`), definisi persona klaster, *Wilson confidence interval* untuk prevalensi, *Newcombe interval* untuk *prevalence lift*, dan *Cohen's h*, beserta evaluasi tunggalnya pada *test set*.
 
-`03_fitur_pasien.csv` satu baris satu `FS_MR` yang jendela 90 harinya utuh di dalam satu partisi. Fitur hanya dari `[kunjungan pertama, kunjungan pertama + 90 hari)`: `JUMLAH_KUNJUNGAN`, `JUMLAH_POLI`, `JUMLAH_DOKTER`, `RASIO_UGD`, `RENTANG_HARI`. Kolom `POTONGAN` berisi `latih`, `validasi`, atau `uji`. Pasien uji adalah pasien baru, bukan pasien lama yang fiturnya dihitung ulang dari masa latih.
+#### 2. Analisis Ko-okurensi Diagnosis (*Visit-Level Co-occurrence*)
+*(Lapisan analisis terpisah untuk melihat diagnosis yang muncul bersamaan dalam satu kunjungan; bukan pengganti persona klaster).*
+* **`02_kunjungan_diagnosis.csv` & `02_kunjungan_komorbid.csv`:** Seluruh kunjungan valid yang telah terpetakan ke kamus, serta subset kunjungan yang memiliki minimal 2 kelompok diagnosis.
+* **`02_matriks_biner.csv`:** Matriks biner (*one-hot/multi-hot encoding*, nilai `0`/`1`) tingkat kunjungan komorbid tanpa identitas pasien. Kelompok penyakit dengan frekuensi kurang dari 50 kunjungan pada *training set* dieliminasi khusus untuk lapisan ini.
+* **`02_pasangan_kunci.csv` & `02_pasangan_uji.csv`:** Menyimpan pasangan diagnosis yang lolos seleksi validasi (*lift* lebih dari 1, frekuensi minimal 30, dan sudah muncul pada *training set*), beserta hasil evaluasi tunggalnya pada *test set*.
 
-`log1p` dipakai pada empat hitungan, tidak pada `RASIO_UGD`. `StandardScaler` di-fit hanya pada latih dan disimpan di `03_scaler.csv`. `k` dipilih dari silhouette validasi. `03_kunci.csv` menyimpan `k` dan persona. `03_skor_uji.csv` menyimpan silhouette uji dan cek jarak terhadap satu kelompok. Cek jarak tidak memilih `k`.
+---
+
+### C. Pipeline 3: Patient Segmentation (`03_patient_segmentation/hasil/`)
+
+* **`03_kunjungan_bersih.csv`**  
+  Memiliki skema dan aturan pembersihan yang identik dengan `01_kunjungan_bersih.csv`.
+
+* **`03_fitur_pasien.csv`**  
+  Agregasi perilaku utilisasi tingkat pasien (`FS_MR`) yang memiliki jendela observasi penuh selama 90 hari di dalam satu partisi yang sama.
+  * **Observation Window:** `[kunjungan_pertama, kunjungan_pertama + 90 hari)`
+  * **Kolom Fitur:** `JUMLAH_KUNJUNGAN`, `JUMLAH_POLI`, `JUMLAH_DOKTER`, `RASIO_UGD`, `RENTANG_HARI`, dan `POTONGAN` (`latih`, `validasi`, `uji`).
+  * **Cohort Rule:** Pasien pada partisi `uji` merupakan kohort pasien baru yang muncul pada periode uji, bukan pasien lama dari masa latih yang dihitung ulang fiturnya.
+
+* **Transformasi & Artefak Evaluasi:**
+  * **Preprocessing:** Transformasi `log1p` diterapkan pada empat fitur hitungan (`JUMLAH_KUNJUNGAN`, `JUMLAH_POLI`, `JUMLAH_DOKTER`, `RENTANG_HARI`), kecuali `RASIO_UGD`. Parameter `StandardScaler` di-*fit* secara eksklusif pada *training set* dan disimpan di `03_scaler.csv`.
+  * **`03_kunci.csv` & `03_skor_uji.csv`:** Jumlah klaster (`k`) optimal dipilih berdasarkan skor *Silhouette* tertinggi pada *validation set*, lalu dikunci bersama deskripsi persona di `03_kunci.csv`. Evaluasi akhir dicatat di `03_skor_uji.csv` menggunakan *Silhouette* uji dan pemeriksaan jarak (*distance check*) terhadap klaster referensi (hanya sebagai diagnostik, tidak digunakan untuk memilih `k`).

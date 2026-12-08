@@ -1,18 +1,34 @@
-# Ringkasan volume kunjungan
+# Ringkasan Evaluasi: Patient Volume Forecasting (`01_patient_volume_forecasting`)
 
-Keputusan: perkiraan jumlah kunjungan hari berikutnya untuk jadwal jaga.
-Kunci dipilih dari MAE validasi di antara XGBoost, naive lag 7, dan naive lag 1.
-Rata-rata latih dan regresi linear hanya pembanding.
+> **Tujuan & Batasan Penggunaan:** Model *time-series forecasting* ini memprediksi volume kunjungan pasien hari berikutnya (*next-day patient volume*) untuk mendukung penyusunan jadwal jaga tenaga medis.
 
-| Seri | Alat terkunci | MAE uji |
-|---|---|---:|
-| ANAK | XGBoost | 7.03 |
-| DALAM | XGBoost | 5.47 |
-| GIGI DAN MULUT | XGBoost | 6.49 |
-| KULIT DAN KELAMIN | XGBoost | 5.92 |
-| PARU | XGBoost | 7.23 |
-| RUMAH_SAKIT | Naive lag 7 | 39.03 |
-| SYARAF | XGBoost | 8.86 |
+---
 
-MAE uji adalah kunjungan per hari pada 1 September–5 Desember 2019. Alat tidak diganti di periode itu.
-Prakiraan 28 hari dimulai 2019-12-05 dan mengikuti alat terkunci. XGBoost tetap dilatih sampai 30 April 2019.
+## Metodologi Seleksi & Penguncian Model
+
+* **Kriteria Pemilihan (*Model Selection*):** Model pemenang untuk tiap entitas (`SERI`) dipilih berdasarkan nilai **MAE validasi** terendah di antara tiga kandidat utama: **XGBoost**, **Naive Lag-7**, dan **Naive Lag-1**.
+* **Benchmark Tambahan:** *Training mean baseline* dan *Linear Regression* disertakan hanya sebagai pembanding dan tidak masuk dalam seleksi penguncian model.
+* **Frozen Model Rule:** Model terpilih dikunci (*locked*) dan tidak dilatih ulang (*no retraining*) selama periode evaluasi uji maupun peramalan ke depan; model XGBoost tetap menggunakan bobot hasil pelatihan hingga **30 April 2019**.
+
+---
+
+## Performa Model Terkunci (*Hold-out Test Set*)
+
+Evaluasi tunggal pada periode uji **1 September – 5 Desember 2019** (satuan MAE dalam jumlah kunjungan per hari):
+
+| Entitas (`SERI`) | Model Terkunci (*Locked Model*) | Test MAE (kunjungan/hari) |
+| :--- | :--- | ---: |
+| `ANAK` | XGBoost | `7.03` |
+| `DALAM` | XGBoost | `5.47` |
+| `GIGI DAN MULUT` | XGBoost | `6.49` |
+| `KULIT DAN KELAMIN` | XGBoost | `5.92` |
+| `PARU` | XGBoost | `7.23` |
+| `RUMAH_SAKIT` | Naive Lag-7 | `39.03` |
+| `SYARAF` | XGBoost | `8.86` |
+
+---
+
+## Proyeksi Ke Depan (*Out-of-Sample Forecast*)
+
+* **Horizon Peramalan:** 28 hari ke depan, dimulai sejak **5 Desember 2019** (`2019-12-05`).
+* **Konfigurasi:** Menggunakan masing-masing model terkunci di atas tanpa pembaruan parameter (*no retraining*).
